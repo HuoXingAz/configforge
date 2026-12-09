@@ -6,6 +6,8 @@
 
 ConfigForge replaces stale forum threads and brittle hand-written config syntax with instant, browser-native utilities backed by real production guardrails and automated unit tests.
 
+[![SQLite PRAGMA Config Generator on ConfigForge](.github/assets/sqlite-pragma-dark.png)](https://configforge.dev/tools/sqlite-pragma-config-generator)
+
 ---
 
 ## Live Tools
@@ -17,6 +19,18 @@ ConfigForge replaces stale forum threads and brittle hand-written config syntax 
 | **Postgres Connection Pool Size Calculator** | [configforge.dev/tools/postgres-connection-pool-calculator](https://configforge.dev/tools/postgres-connection-pool-calculator) | Sizes `max_connections`, per-instance app pools, and PgBouncer `default_pool_size` using the HikariCP CPU formula and per-connection RAM budget. Outputs `pgbouncer.ini`, Prisma, HikariCP, SQLAlchemy, `node-postgres`, and `postgresql.conf`. |
 | **Cron to Systemd Timer Converter** | [configforge.dev/tools/cron-to-systemd-timer](https://configforge.dev/tools/cron-to-systemd-timer) | Translates 5-field Crontab expressions and `@reboot`/macros to systemd `OnCalendar=` syntax (preserving Vixie Cron day-of-month/day-of-week OR semantics), previews the next 5 trigger times, and exports paired `.timer` + `.service` units as a `.zip`. |
 | **Nginx to Caddyfile Converter** | [configforge.dev/tools/nginx-to-caddyfile-converter](https://configforge.dev/tools/nginx-to-caddyfile-converter) | Converts Nginx `server`, `upstream`, `location`, reverse proxy, static SPA, and PHP-FPM configs into clean Caddy v2 Caddyfiles while automatically stripping redundant SSL/Certbot and WebSocket boilerplate. |
+
+---
+
+## More Screenshots
+
+### Docker Compose to Podman Quadlet Converter (Light Mode)
+
+[![Docker Compose to Podman Quadlet Converter](.github/assets/podman-quadlet-light.png)](https://configforge.dev/tools/docker-compose-to-podman-quadlet)
+
+### Nginx to Caddyfile Converter (Dark Mode)
+
+[![Nginx to Caddyfile Converter](.github/assets/nginx-caddyfile-dark.png)](https://configforge.dev/tools/nginx-to-caddyfile-converter)
 
 ---
 
