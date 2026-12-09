@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQLite PRAGMA Config Generator — WAL &amp; Tuning | {{SITE_NAME}}</title>
+  <meta name="description" content="Free SQLite PRAGMA config generator for Rails 8, Next.js, Go, Bun, and Python. Tune WAL mode, cache_size, mmap_size, and busy_timeout in your browser." />
+  <meta name="keywords" content="sqlite pragma config generator, sqlite wal mode config, sqlite production pragma settings, sqlite busy_timeout calculator, rails 8 sqlite pragma, sqlite performance tuning generator" />
+  <link rel="canonical" href="{{SITE_URL}}/tools/sqlite-pragma-config-generator" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_NAME}}" />
+  <meta property="og:title" content="SQLite PRAGMA Config Generator — Production WAL &amp; Performance Tuning" />
+  <meta property="og:description" content="Generate lock-free, high-performance SQLite PRAGMA settings for Node.js, Bun, Python, Go, and Rails 8. 100% client-side." />
+  <meta property="og:url" content="{{SITE_URL}}/tools/sqlite-pragma-config-generator" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SQLite PRAGMA Config Generator" />
+  <meta name="twitter:description" content="Interactive SQLite PRAGMA generator for WAL mode, cache_size, mmap_size, and busy_timeout. Runs 100% in your browser." />
+
+  <!-- Structured Data: SoftwareApplication + BreadcrumbList + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SQLite PRAGMA Config Generator",
+        "url": "{{SITE_URL}}/tools/sqlite-pragma-config-generator",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Interactive client-side SQLite PRAGMA configuration generator that calculates optimal WAL mode, synchronous, busy_timeout, cache_size, mmap_size, and journal_size_limit settings for production workloads.",
+        "featureList": [
+          "Preset profiles for Web Apps, Low-RAM Edge, Bulk Analytics, and Strict ACID",
+          "Automatic cache_size, mmap_size, and busy_timeout tuning by RAM and storage type",
+          "Copy-ready code output for Raw SQL, Node.js (better-sqlite3), Bun, Python, Go, and Rails 8",
+          "100% client-side execution with shareable URL configurations"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "{{SITE_URL}}/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "SQLite PRAGMA Config Generator",
+            "item": "{{SITE_URL}}/tools/sqlite-pragma-config-generator"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which SQLite PRAGMAs persist in the database file vs. need to run on every connection?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PRAGMA journal_mode = WAL and PRAGMA auto_vacuum = INCREMENTAL are persisted in the database file header. All other performance and safety PRAGMAs — including synchronous, busy_timeout, cache_size, foreign_keys, temp_store, mmap_size, journal_size_limit, and wal_autocheckpoint — are connection-scoped and must be executed every time your application opens a new SQLite connection."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is PRAGMA cache_size a negative number like -64000?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In SQLite, a positive cache_size specifies a count of database pages (which varies with page_size), whereas a negative number specifies the approximate memory budget in kibibytes (KiB). Setting PRAGMA cache_size = -64000 allocates roughly 64 MiB of RAM per database connection regardless of page size."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is PRAGMA synchronous = NORMAL safe with WAL mode in production?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Official SQLite documentation confirms that synchronous = NORMAL in WAL mode is completely safe against database corruption even on power loss or OS crash. At worst, a power failure before a checkpoint may roll back the most recent uncommitted-to-main-db transaction, while avoiding an expensive fsync on every single commit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I prevent SQLITE_BUSY (database is locked) errors in production?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Enable PRAGMA journal_mode = WAL so readers never block writers, set PRAGMA busy_timeout = 5000 (or 10000 under high concurrency), and start write transactions with BEGIN IMMEDIATE instead of deferred BEGIN so SQLite respects busy_timeout immediately instead of failing during a read-to-write lock upgrade."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use SQLite WAL mode on NFS, EFS, or network-mounted volumes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. WAL mode requires shared memory (-shm) via POSIX memory mapping on a local filesystem. Using WAL over NFS, SMB, or AWS EFS risks database corruption. For production SQLite, always use local NVMe/SSD block storage (such as a dedicated VPS or attached persistent volume)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator" aria-current="page">SQLite</a>
+        <a href="/tools/docker-compose-to-podman-quadlet" class="hide-mobile">Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator" class="hide-mobile">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer" class="hide-mobile">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx→Caddy</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Database Tools</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">SQLite PRAGMA Config Generator</span>
+      </nav>
+      <div class="hero-row">
+        <div>
+          <h1>SQLite PRAGMA Config Generator</h1>
+          <p class="hero-subtitle">
+            Generate production-ready SQLite <code>PRAGMA</code> settings tailored to your RAM, storage, and concurrency.
+            Prevent <code>SQLITE_BUSY</code> locks and export ready-to-paste code for SQL, Node.js, Bun, Python, Go, and Rails 8.
+          </p>
+        </div>
+        <div class="privacy-pill" title="All calculations execute locally in JavaScript with zero network calls">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span>100% Client-Side &bull; Your configs never leave your browser</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="workbench-section" aria-label="Interactive SQLite PRAGMA Generator">
+      <div class="container">
+        <!-- Quick Presets -->
+        <div class="preset-bar" role="group" aria-label="Workload presets">
+          <button class="preset-btn active" type="button" data-preset="web-app">
+            <span class="preset-title">Web App (Production)</span>
+            <span class="preset-desc">Rails 8, Next.js, Go, Bun APIs &bull; WAL + concurrent reads</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="embedded">
+            <span class="preset-title">Embedded / Low RAM</span>
+            <span class="preset-desc">256 MB edge VMs, Raspberry Pi, Electron/Tauri apps</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="bulk-analytics">
+            <span class="preset-title">Bulk Insert &amp; Analytics</span>
+            <span class="preset-desc">ETL ingestion, large cache &amp; higher WAL checkpoint</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="strict-acid">
+            <span class="preset-title">Strict ACID / Financial</span>
+            <span class="preset-desc">synchronous = FULL, hardened trusted_schema = OFF</span>
+          </button>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- Left: Controls Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">1. Environment &amp; Workload</h2>
+            </div>
+            <div class="panel-body">
+              <!-- Available RAM -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="ram-slider">Available RAM for Host / Container</label>
+                  <span id="ram-value" class="control-value">1 GB (1024 MB)</span>
+                </div>
+                <input
+                  id="ram-slider"
+                  class="range-input"
+                  type="range"
+                  min="0"
+                  max="7"
+                  step="1"
+                  value="3"
+                  aria-label="Available RAM"
+                />
+                <div class="ram-chips" role="group" aria-label="Quick RAM selection">
+                  <button class="chip-btn" type="button" data-ram="128">128M</button>
+                  <button class="chip-btn" type="button" data-ram="256">256M</button>
+                  <button class="chip-btn" type="button" data-ram="512">512M</button>
+                  <button class="chip-btn active" type="button" data-ram="1024">1G</button>
+                  <button class="chip-btn" type="button" data-ram="2048">2G</button>
+                  <button class="chip-btn" type="button" data-ram="4096">4G</button>
+                  <button class="chip-btn" type="button" data-ram="8192">8G</button>
+                  <button class="chip-btn" type="button" data-ram="16384">16G</button>
+                </div>
+                <p class="control-hint">Sizes <code>cache_size</code>, <code>mmap_size</code>, and <code>temp_store</code> safely to prevent OOM.</p>
+              </div>
+
+              <!-- Storage Type -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Storage Medium</span>
+                </div>
+                <div class="segmented" role="group" aria-label="Storage medium">
+                  <button class="seg-btn active" type="button" data-field="storage" data-value="nvme">NVMe / SSD</button>
+                  <button class="seg-btn" type="button" data-field="storage" data-value="hdd">HDD</button>
+                  <button class="seg-btn danger-active" type="button" data-field="storage" data-value="network">NFS / Network</button>
+                </div>
+              </div>
+
+              <!-- Concurrency -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Expected Concurrency</span>
+                </div>
+                <div class="segmented" role="group" aria-label="Expected concurrency">
+                  <button class="seg-btn" type="button" data-field="concurrency" data-value="low">Low (1–5)</button>
+                  <button class="seg-btn active" type="button" data-field="concurrency" data-value="medium">Med (5–25)</button>
+                  <button class="seg-btn" type="button" data-field="concurrency" data-value="high">High (25+)</button>
+                </div>
+              </div>
+
+              <!-- Workload Profile -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Read / Write Pattern</span>
+                </div>
+                <div class="segmented" role="group" aria-label="Workload pattern">
+                  <button class="seg-btn" type="button" data-field="workload" data-value="read-heavy">Read-Heavy</button>
+                  <button class="seg-btn active" type="button" data-field="workload" data-value="balanced">Balanced</button>
+                  <button class="seg-btn" type="button" data-field="workload" data-value="write-heavy">Write-Heavy</button>
+                </div>
+              </div>
+
+              <!-- Durability -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">Durability (<code>synchronous</code>)</span>
+                </div>
+                <div class="segmented" role="group" aria-label="Durability level">
+                  <button class="seg-btn active" type="button" data-field="durability" data-value="normal">NORMAL (WAL)</button>
+                  <button class="seg-btn" type="button" data-field="durability" data-value="full">FULL (Strict)</button>
+                  <button class="seg-btn danger-active" type="button" data-field="durability" data-value="off">OFF (Risky)</button>
+                </div>
+              </div>
+
+              <!-- Safety & Maintenance Toggles -->
+              <div class="toggles-list">
+                <label class="toggle-item">
+                  <span class="toggle-text">
+                    <strong>Enforce Foreign Keys (<code>foreign_keys = ON</code>)</strong>
+                    <span>SQLite disables foreign key checks by default on every connection.</span>
+                  </span>
+                  <input id="toggle-fk" class="toggle-input" type="checkbox" checked />
+                </label>
+
+                <label class="toggle-item">
+                  <span class="toggle-text">
+                    <strong>Incremental Auto-Vacuum (<code>auto_vacuum = INCREMENTAL</code>)</strong>
+                    <span>Reclaim disk space gradually without full-DB VACUUM locks.</span>
+                  </span>
+                  <input id="toggle-vac" class="toggle-input" type="checkbox" checked />
+                </label>
+
+                <label class="toggle-item">
+                  <span class="toggle-text">
+                    <strong>Include <code>PRAGMA optimize</code> Hook</strong>
+                    <span>Official SQLite recommendation to refresh query planner stats on close.</span>
+                  </span>
+                  <input id="toggle-opt" class="toggle-input" type="checkbox" checked />
+                </label>
+
+                <label class="toggle-item">
+                  <span class="toggle-text">
+                    <strong>Hardened Schema (<code>trusted_schema = OFF</code>)</strong>
+                    <span>Recommended security hardening against untrusted views/triggers.</span>
+                  </span>
+                  <input id="toggle-ts" class="toggle-input" type="checkbox" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Output Column -->
+          <div class="output-stack">
+            <!-- Key Metrics Strip -->
+            <div class="metrics-grid" aria-label="Computed configuration summary">
+              <div class="metric-card">
+                <span class="metric-label">Journal Mode</span>
+                <span id="metric-journal" class="metric-val good">WAL</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Page Cache</span>
+                <span id="metric-cache" class="metric-val">64 MiB / conn</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Busy Timeout</span>
+                <span id="metric-timeout" class="metric-val">5000 ms</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Durability</span>
+                <span id="metric-durability" class="metric-val good">Production Safe (WAL)</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Warnings -->
+            <div id="warnings-container" class="warnings-stack" aria-live="polite"></div>
+
+            <!-- Code Output Panel -->
+            <div class="panel">
+              <div class="code-tabs-bar">
+                <div class="tabs-list" role="tablist" aria-label="Code output format">
+                  <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-format="sql">Raw SQL</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="node">Node.js</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="bun">Bun</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="python">Python</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="go">Go</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="rails">Rails 8</button>
+                </div>
+                <div class="code-actions">
+                  <button id="btn-share" class="action-btn" type="button" title="Copy a link with your exact settings">Share Link</button>
+                  <button id="btn-download" class="action-btn" type="button">Download</button>
+                  <button id="btn-copy" class="action-btn primary" type="button">Copy Code</button>
+                </div>
+              </div>
+              <div class="code-wrapper">
+                <pre><code id="code-output">-- Production SQLite PRAGMA Configuration
+PRAGMA journal_mode = WAL;
+PRAGMA auto_vacuum = INCREMENTAL;
+PRAGMA synchronous = NORMAL;
+PRAGMA busy_timeout = 5000;
+PRAGMA cache_size = -64000;
+PRAGMA foreign_keys = ON;
+PRAGMA temp_store = MEMORY;
+PRAGMA mmap_size = 268435456;
+PRAGMA journal_size_limit = 67108864;
+PRAGMA wal_autocheckpoint = 1000;
+PRAGMA optimize;</code></pre>
+              </div>
+            </div>
+
+            <!-- Per-PRAGMA Live Explanation Table -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">2. Generated PRAGMA Breakdown</h2>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>PRAGMA</th>
+                      <th>Value</th>
+                      <th>Scope</th>
+                      <th>Why this value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pragma-breakdown-body">
+                    <tr>
+                      <td><code class="mono">journal_mode</code></td>
+                      <td><code class="mono">WAL</code></td>
+                      <td><span class="scope-badge database">DB-level (persisted)</span></td>
+                      <td>Write-Ahead Logging allows concurrent readers alongside a writer without blocking reads.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual SaaS Hosting / Affiliate Section -->
+    <section class="affiliate-section" aria-label="Recommended SQLite Hosting">
+      <div class="container">
+        <div class="affiliate-box">
+          <div class="affiliate-head">
+            <h2>Deploy Production SQLite on Fast NVMe</h2>
+            <span class="disclosure-tag">Recommended Infrastructure &bull; Affiliate Disclosure: We may earn a commission at no extra cost to you.</span>
+          </div>
+          <div class="affiliate-grid">
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{VULTR_STD_BADGE}}</span>
+                <h3>{{VULTR_STD_NAME}}</h3>
+                <p>Dedicated local NVMe SSD VPS across 32 regions — fast, predictable disk IOPS for single-node production SQLite + Litestream backups.</p>
+              </div>
+              <a class="cta-link" href="{{VULTR_STD_URL}}" target="_blank" rel="sponsored noopener noreferrer">
+                {{VULTR_STD_CTA}} &rarr;
+              </a>
+            </article>
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{RAILWAY_BADGE}}</span>
+                <h3>{{RAILWAY_NAME}} Volumes</h3>
+                <p>Deploy Rails 8, Next.js, Go, or Bun with attached persistent NVMe volumes in seconds — includes $20 starter credit.</p>
+              </div>
+              <a class="cta-link" href="{{RAILWAY_URL}}" target="_blank" rel="sponsored noopener noreferrer">
+                {{RAILWAY_CTA}} &rarr;
+              </a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Below-the-fold Authority Cheat Sheet -->
+    <section id="cheat-sheet" class="content-section">
+      <div class="container">
+        <h2>SQLite Production PRAGMA Cheat Sheet</h2>
+        <p class="section-lead">
+          SQLite ships with ultra-conservative defaults designed for 1990s embedded hardware. Applying the right
+          production PRAGMAs typically improves concurrent web throughput by 5&times;–20&times; while eliminating
+          <code>SQLITE_BUSY</code> errors.
+        </p>
+
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PRAGMA</th>
+                  <th>SQLite Default</th>
+                  <th>Production Value</th>
+                  <th>Scope</th>
+                  <th>Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="mono">journal_mode</code></td>
+                  <td><code class="mono">DELETE</code></td>
+                  <td><code class="mono">WAL</code></td>
+                  <td><span class="scope-badge database">DB-level</span></td>
+                  <td>Allows concurrent readers and a writer simultaneously; dramatically faster commits.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">synchronous</code></td>
+                  <td><code class="mono">FULL</code></td>
+                  <td><code class="mono">NORMAL</code></td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Removes per-commit fsync bottleneck while remaining corruption-safe in WAL mode.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">busy_timeout</code></td>
+                  <td><code class="mono">0</code> (immediate fail)</td>
+                  <td><code class="mono">5000</code>–<code class="mono">10000</code></td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Waits cleanly for active writers to finish instead of throwing <code>SQLITE_BUSY</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">cache_size</code></td>
+                  <td><code class="mono">-2000</code> (~2 MiB)</td>
+                  <td><code class="mono">-64000</code> (~64 MiB)</td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Keeps hot B-tree pages in RAM; negative value sets memory in KiB per connection.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">foreign_keys</code></td>
+                  <td><code class="mono">OFF</code></td>
+                  <td><code class="mono">ON</code></td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Enforces referential integrity and <code>ON DELETE CASCADE</code> rules.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">mmap_size</code></td>
+                  <td><code class="mono">0</code></td>
+                  <td><code class="mono">268435456</code> (256 MiB+)</td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Uses OS memory-mapped I/O for fast zero-copy reads on local NVMe/SSD drives.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">temp_store</code></td>
+                  <td><code class="mono">DEFAULT</code> (FILE)</td>
+                  <td><code class="mono">MEMORY</code></td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Keeps temporary sorting tables and transient indexes in RAM instead of disk.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">journal_size_limit</code></td>
+                  <td><code class="mono">-1</code> (unlimited)</td>
+                  <td><code class="mono">67108864</code> (64 MiB)</td>
+                  <td><span class="scope-badge connection">Per-connection</span></td>
+                  <td>Truncates WAL/journal files after checkpoints to prevent disk bloat after bulk writes.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Common Production Pitfalls -->
+    <section class="content-section">
+      <div class="container">
+        <h2>4 Common SQLite Production Pitfalls (and How to Fix Them)</h2>
+        <p class="section-lead">
+          Even with optimal PRAGMAs, most production SQLite issues stem from these four subtle behaviors.
+        </p>
+
+        <div class="pitfalls-grid">
+          <article class="pitfall-card">
+            <h3>1. <code>SQLITE_BUSY</code> Despite Setting <code>busy_timeout</code></h3>
+            <p>
+              A plain <code>BEGIN</code> starts a deferred transaction. If two connections read first and both try to
+              upgrade to a write lock, SQLite immediately returns <code>SQLITE_BUSY</code> <em>ignoring</em>
+              <code>busy_timeout</code> to avoid deadlock. Always start write transactions with
+              <code>BEGIN IMMEDIATE</code>.
+            </p>
+          </article>
+
+          <article class="pitfall-card">
+            <h3>2. Forgetting That Most PRAGMAs Are Per-Connection</h3>
+            <p>
+              Running <code>PRAGMA foreign_keys = ON</code> or <code>PRAGMA synchronous = NORMAL</code> once during
+              migrations does <strong>not</strong> persist. Every pooled or newly opened connection must execute your
+              connection-level PRAGMAs in its open/init hook.
+            </p>
+          </article>
+
+          <article class="pitfall-card">
+            <h3>3. Unbounded <code>.db-wal</code> File Growth</h3>
+            <p>
+              A long-running read transaction prevents WAL checkpoints from resetting the log, causing the
+              <code>-wal</code> file to grow indefinitely. Keep read transactions short, configure
+              <code>journal_size_limit</code>, and avoid holding idle cursors open across HTTP requests.
+            </p>
+          </article>
+
+          <article class="pitfall-card">
+            <h3>4. Running WAL Mode Over NFS, EFS, or SMB</h3>
+            <p>
+              SQLite WAL relies on local shared memory (<code>-shm</code>). Network filesystems do not implement POSIX
+              file locking consistently across hosts, which can silently corrupt your database. Always store SQLite on
+              local NVMe/SSD storage and stream backups with Litestream.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section (matches JSON-LD FAQPage) -->
+    <section id="faq" class="content-section">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <p class="section-lead">Quick answers to the most common SQLite PRAGMA and production tuning questions.</p>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Which SQLite PRAGMAs persist in the database file vs. need to run on every connection?</summary>
+            <div class="faq-answer">
+              <p>
+                <code>PRAGMA journal_mode = WAL</code> and <code>PRAGMA auto_vacuum = INCREMENTAL</code> are persisted
+                in the database file header. All other performance and safety PRAGMAs — including
+                <code>synchronous</code>, <code>busy_timeout</code>, <code>cache_size</code>, <code>foreign_keys</code>,
+                <code>temp_store</code>, <code>mmap_size</code>, <code>journal_size_limit</code>, and
+                <code>wal_autocheckpoint</code> — are connection-scoped and must be executed every time your application
+                opens a new SQLite connection.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why is <code>PRAGMA cache_size</code> a negative number like <code>-64000</code>?</summary>
+            <div class="faq-answer">
+              <p>
+                In SQLite, a positive <code>cache_size</code> specifies a count of database pages (which varies with
+                <code>page_size</code>), whereas a negative number specifies the approximate memory budget in kibibytes
+                (KiB). Setting <code>PRAGMA cache_size = -64000</code> allocates roughly 64 MiB of RAM per database
+                connection regardless of page size.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is <code>PRAGMA synchronous = NORMAL</code> safe with WAL mode in production?</summary>
+            <div class="faq-answer">
+              <p>
+                Yes. Official SQLite documentation confirms that <code>synchronous = NORMAL</code> in WAL mode is
+                completely safe against database corruption even on power loss or OS crash. At worst, a power failure
+                before a checkpoint may roll back the most recent uncommitted-to-main-db transaction, while avoiding an
+                expensive <code>fsync</code> on every single commit.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I prevent <code>SQLITE_BUSY</code> (database is locked) errors in production?</summary>
+            <div class="faq-answer">
+              <p>
+                Enable <code>PRAGMA journal_mode = WAL</code> so readers never block writers, set
+                <code>PRAGMA busy_timeout = 5000</code> (or <code>10000</code> under high concurrency), and start write
+                transactions with <code>BEGIN IMMEDIATE</code> instead of deferred <code>BEGIN</code> so SQLite waits
+                cleanly instead of failing immediately on lock upgrade.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can I use SQLite WAL mode on NFS, EFS, or network-mounted volumes?</summary>
+            <div class="faq-answer">
+              <p>
+                No. WAL mode requires shared memory (<code>-shm</code>) via POSIX memory mapping on a local filesystem.
+                Using WAL over NFS, SMB, or AWS EFS risks database corruption. For production SQLite, always use local
+                NVMe/SSD block storage (such as a dedicated VPS or attached persistent volume).
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Internal Linking: Upcoming Tools Cluster -->
+    <section class="content-section">
+      <div class="container">
+        <h2>More Client-Side DevOps &amp; Database Tools</h2>
+        <p class="section-lead">Explore the {{SITE_NAME}} suite — every utility runs 100% locally in your browser.</p>
+
+        <div class="tools-grid">
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Containers &amp; DevOps</span>
+                <span class="status-pill live">Live</span>
+              </div>
+              <h3><a href="/tools/docker-compose-to-podman-quadlet">Docker Compose to Podman Quadlet Converter</a></h3>
+              <p>Convert <code>docker-compose.yml</code> into rootless <code>.container</code>, <code>.network</code>, and <code>.volume</code> systemd Quadlet units with one-click ZIP export.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/docker-compose-to-podman-quadlet">Open Tool &rarr;</a>
+          </article>
+
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Database Architecture</span>
+                <span class="status-pill live">Live</span>
+              </div>
+              <h3><a href="/tools/postgres-connection-pool-calculator">Postgres Connection Pool Size Calculator</a></h3>
+              <p>Calculate optimal <code>max_connections</code>, HikariCP, Prisma, and PgBouncer pool sizes from CPU cores, RAM, and replica counts.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/postgres-connection-pool-calculator">Open Tool &rarr;</a>
+          </article>
+
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Linux &amp; DevOps</span>
+                <span class="status-pill live">Live</span>
+              </div>
+              <h3><a href="/tools/cron-to-systemd-timer">Cron to Systemd Timer Converter</a></h3>
+              <p>Translate 5-field Crontab expressions into paired <code>.service</code> and <code>.timer</code> units with next-5-run preview.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/cron-to-systemd-timer">Open Tool &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — No tracking of your configs.</div>
+      <div class="footer-links">
+        <a href="/">All Tools</a>
+        <a href="/tools/docker-compose-to-podman-quadlet">Podman Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/sqlite-tool-ui.js"></script>
+</body>
+</html>

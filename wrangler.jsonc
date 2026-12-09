@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "configforge-dev-tools",
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  },
+  "routes": [
+    {
+      "pattern": "configforge.dev",
+      "custom_domain": true
+    }
+  ]
+}

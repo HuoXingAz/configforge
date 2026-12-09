@@ -1,0 +1,19 @@
+{
+  "name": "configforge-dev-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-first, 100% client-side developer configuration tools.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "configure-domain": "node scripts/configure-domain.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

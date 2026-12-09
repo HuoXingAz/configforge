@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | {{SITE_NAME}}</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="display: flex; align-items: center; justify-content: center; padding: 64px 20px;">
+    <div class="panel" style="max-width: 520px; width: 100%; padding: 32px; text-align: center;">
+      <p class="mono" style="color: var(--accent); margin: 0 0 8px; font-weight: 700;">ERROR 404</p>
+      <h1 style="margin: 0 0 12px; font-size: 1.6rem;">Page not found</h1>
+      <p style="margin: 0 0 22px; color: var(--text-muted);">
+        The tool or route you requested does not exist yet. Try our live SQLite PRAGMA Config Generator below.
+      </p>
+      <a class="action-btn primary" href="/tools/sqlite-pragma-config-generator" style="text-decoration: none;">
+        Open SQLite PRAGMA Config Generator &rarr;
+      </a>
+    </div>
+  </main>
+</body>
+</html>

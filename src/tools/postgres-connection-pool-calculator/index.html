@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postgres Connection Pool Size Calculator | {{SITE_NAME}}</title>
+  <meta name="description" content="Calculate safe PostgreSQL max_connections, PgBouncer default_pool_size, Prisma connection_limit, HikariCP, and SQLAlchemy pools from CPU, RAM &amp; replicas." />
+  <meta name="keywords" content="postgres connection pool size calculator, pgbouncer pool size calculator, postgresql max_connections calculator, prisma connection limit calculator, hikaricp pool size formula, postgres too many connections fix" />
+  <link rel="canonical" href="{{SITE_URL}}/tools/postgres-connection-pool-calculator" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_NAME}}" />
+  <meta property="og:title" content="Postgres Connection Pool Size Calculator" />
+  <meta property="og:description" content="Calculate safe PostgreSQL max_connections, PgBouncer pool sizes, and per-instance limits to prevent too many connections errors. 100% client-side." />
+  <meta property="og:url" content="{{SITE_URL}}/tools/postgres-connection-pool-calculator" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Postgres Connection Pool Size Calculator",
+        "url": "{{SITE_URL}}/tools/postgres-connection-pool-calculator",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Interactive PostgreSQL connection pool size calculator using the HikariCP CPU formula and per-connection RAM overhead model, generating copy-ready pgbouncer.ini, Prisma, HikariCP, SQLAlchemy, and postgresql.conf snippets."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+          { "@type": "ListItem", "position": 2, "name": "Postgres Connection Pool Size Calculator", "item": "{{SITE_URL}}/tools/postgres-connection-pool-calculator" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the HikariCP formula for PostgreSQL connection pool size?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The classic HikariCP rule of thumb is connections = (core_count * 2) + effective_spindle_count. On modern NVMe/SSD databases, active simultaneous queries peak near 2x to 4x CPU cores; opening hundreds of active direct connections causes CPU context-switching overhead and degrades tail latency."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much RAM does each PostgreSQL connection use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each PostgreSQL backend process consumes roughly 9–10 MB of RAM on average (and more when running complex sorts with high work_mem). Keeping total connection memory under 25% of database RAM protects shared_buffers and OS page cache from OOM crashes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When should I use PgBouncer transaction pooling vs. direct connections?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use PgBouncer (or Supavisor) in transaction mode whenever you run serverless functions (Vercel, AWS Lambda), Kubernetes autoscaling pods, or microservices where total app replicas multiplied by per-instance pool size approaches PostgreSQL's safe max_connections."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does Prisma throw too many connections on serverless platforms?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each serverless function instance initializes its own PrismaClient pool. If 50 concurrent functions each open 5 connections, they immediately demand 250 Postgres connections. Use a transaction pooler with ?pgbouncer=true&connection_limit=1 (or 2) in your DATABASE_URL."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator" class="hide-mobile">SQLite</a>
+        <a href="/tools/docker-compose-to-podman-quadlet" class="hide-mobile">Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator" aria-current="page">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer" class="hide-mobile">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx→Caddy</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Database &amp; Cloud Architecture</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Postgres Connection Pool Size Calculator</span>
+      </nav>
+      <div class="hero-row">
+        <div>
+          <h1>Postgres Connection Pool Size Calculator</h1>
+          <p class="hero-subtitle">
+            Calculate optimal <code>max_connections</code>, per-instance app pool limits, and PgBouncer
+            <code>default_pool_size</code> from CPU cores, RAM, and container replicas — eliminate
+            <code>FATAL: sorry, too many clients already</code>.
+          </p>
+        </div>
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span>100% Client-Side &bull; Your configs never leave your browser</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="workbench-section" aria-label="Interactive Postgres Connection Pool Calculator">
+      <div class="container">
+        <div class="preset-bar" role="group" aria-label="Architecture presets">
+          <button class="preset-btn" type="button" data-preset="startup">
+            <span class="preset-title">Startup Web App</span>
+            <span class="preset-desc">2 vCPU / 4 GB DB &bull; 3 app containers (Direct)</span>
+          </button>
+          <button class="preset-btn active" type="button" data-preset="saas">
+            <span class="preset-title">High-Traffic SaaS</span>
+            <span class="preset-desc">8 vCPU / 32 GB RDS &bull; 12 pods + PgBouncer</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="serverless">
+            <span class="preset-title">Serverless / Vercel</span>
+            <span class="preset-desc">4 vCPU / 16 GB DB &bull; 60 concurrent functions</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="microservices">
+            <span class="preset-title">Heavy Microservices</span>
+            <span class="preset-desc">16 vCPU / 64 GB DB &bull; 24 services + pooler</span>
+          </button>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- Controls -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">1. Database &amp; Application Topology</h2>
+            </div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="pg-cpu">Database CPU Cores</label>
+                  <span id="pg-cpu-val" class="control-value">8 vCPU</span>
+                </div>
+                <input id="pg-cpu" class="range-input" type="range" min="1" max="64" step="1" value="8" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="pg-ram">Database RAM</label>
+                  <span id="pg-ram-val" class="control-value">32 GB</span>
+                </div>
+                <input id="pg-ram" class="range-input" type="range" min="1" max="256" step="1" value="32" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="pg-instances">App Instances / Containers / Functions</label>
+                  <span id="pg-instances-val" class="control-value">12 instances</span>
+                </div>
+                <input id="pg-instances" class="range-input" type="range" min="1" max="150" step="1" value="12" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="pg-workers">Workers / Threads per Instance</label>
+                  <span id="pg-workers-val" class="control-value">8 workers</span>
+                </div>
+                <input id="pg-workers" class="range-input" type="range" min="1" max="32" step="1" value="8" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row"><span class="control-label">Connection Pooler (PgBouncer / Supavisor)</span></div>
+                <div class="segmented" role="group">
+                  <button class="seg-btn" type="button" data-field="poolerMode" data-value="direct">Direct (None)</button>
+                  <button class="seg-btn active" type="button" data-field="poolerMode" data-value="transaction">Transaction</button>
+                  <button class="seg-btn" type="button" data-field="poolerMode" data-value="session">Session</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row"><span class="control-label">PostgreSQL Hosting Model</span></div>
+                <div class="segmented" role="group">
+                  <button class="seg-btn" type="button" data-field="hosting" data-value="self-hosted">Self-Hosted</button>
+                  <button class="seg-btn active" type="button" data-field="hosting" data-value="rds">AWS RDS</button>
+                  <button class="seg-btn" type="button" data-field="hosting" data-value="managed">Managed / PaaS</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row"><span class="control-label">Database Disk</span></div>
+                <div class="segmented" style="grid-template-columns: repeat(2, 1fr);" role="group">
+                  <button class="seg-btn active" type="button" data-field="storage" data-value="ssd">NVMe / SSD</button>
+                  <button class="seg-btn" type="button" data-field="storage" data-value="hdd">Spinning HDD</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output Column -->
+          <div class="output-stack">
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-label">max_connections</span>
+                <span id="m-max-conn" class="metric-val">83</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">App Pool / Instance</span>
+                <span id="m-per-inst" class="metric-val good">8 / inst</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">PgBouncer Pool</span>
+                <span id="m-pgb-pool" class="metric-val">34 / 200 max</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Conn RAM Overhead</span>
+                <span id="m-conn-ram" class="metric-val good">~466 MB (1%)</span>
+              </div>
+            </div>
+
+            <!-- RAM Safety Gauge -->
+            <div class="gauge-panel">
+              <div class="gauge-header">
+                <strong>Connection Memory Safety Budget (~9.5 MB / backend)</strong>
+                <span id="ram-gauge-label" class="mono" style="color:var(--text-muted);"></span>
+              </div>
+              <div class="gauge-track">
+                <div id="ram-gauge-fill" class="gauge-fill" style="width: 15%;"></div>
+              </div>
+            </div>
+
+            <div id="warnings-container" class="warnings-stack" aria-live="polite"></div>
+
+            <!-- Code Output -->
+            <div class="panel">
+              <div class="code-tabs-bar">
+                <div class="tabs-list" role="tablist" aria-label="Configuration output tabs">
+                  <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-format="pgbouncer">pgbouncer.ini</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="prisma">Prisma</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="hikari">HikariCP</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="sqlalchemy">SQLAlchemy</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="nodepg">node-pg</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-format="pgconf">postgresql.conf</button>
+                </div>
+                <div class="code-actions">
+                  <button id="btn-download" class="action-btn" type="button">Download</button>
+                  <button id="btn-copy" class="action-btn primary" type="button">Copy Config</button>
+                </div>
+              </div>
+              <div class="code-wrapper">
+                <pre><code id="code-output">[pgbouncer]
+pool_mode = transaction
+default_pool_size = 34</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual Affiliate Section -->
+    <section class="affiliate-section" aria-label="Managed PostgreSQL with Built-in Connection Pooling">
+      <div class="container">
+        <div id="pg-affiliate-box" class="affiliate-box">
+          <div class="affiliate-head">
+            <h2>Tired of Tuning PgBouncer &amp; Fighting Connection Exhaustion?</h2>
+            <span class="disclosure-tag">Recommended Managed Postgres &bull; Affiliate Disclosure: We may earn a commission at no extra cost to you.</span>
+          </div>
+          <div class="affiliate-grid">
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{VULTR_CREDIT_BADGE}}</span>
+                <h3>Vultr Managed PostgreSQL</h3>
+                <p>High-availability Managed PostgreSQL with built-in connection pooling and automated backups — test with $300 in free credit.</p>
+              </div>
+              <a class="cta-link" href="{{VULTR_CREDIT_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{VULTR_CREDIT_CTA}} &rarr;</a>
+            </article>
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{RAILWAY_BADGE}}</span>
+                <h3>{{RAILWAY_NAME}} Managed Postgres</h3>
+                <p>One-click PostgreSQL + PgBouncer templates on private networking alongside your app containers — includes $20 starter credit.</p>
+              </div>
+              <a class="cta-link" href="{{RAILWAY_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{RAILWAY_CTA}} &rarr;</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formula & Architecture Guide -->
+    <section class="content-section">
+      <div class="container">
+        <h2>How PostgreSQL Connection Pool Sizing Works</h2>
+        <p class="section-lead">
+          Unlike lightweight thread-based servers, PostgreSQL forks a dedicated OS process for every client connection.
+          Over-sizing <code>max_connections</code> wastes RAM and causes severe CPU lock contention.
+        </p>
+        <div class="pitfalls-grid">
+          <article class="pitfall-card">
+            <h3>1. The HikariCP CPU Core Formula</h3>
+            <p>
+              Peak throughput happens when active queries stay near <code>(CPU_cores &times; 2) + effective_spindles</code>.
+              Adding 500 concurrent active connections on a 4-vCPU database slows every query down due to context switching and LWLock contention.
+            </p>
+          </article>
+          <article class="pitfall-card">
+            <h3>2. Memory Ceiling (~9.5 MB per Backend)</h3>
+            <p>
+              Reserve roughly 25% of DB RAM for <code>shared_buffers</code> and 50% for the OS page cache. Keep total
+              connection memory (<code>connections &times; 9.5 MB</code>) under 25% of total RAM to avoid Linux OOM kills.
+            </p>
+          </article>
+          <article class="pitfall-card">
+            <h3>3. Divide Across Replicas &amp; Autoscaling</h3>
+            <p>
+              If your DB allows 80 usable connections and Kubernetes scales your API to 20 pods, each pod may only hold
+              <code>80 / 20 = 4</code> direct connections — otherwise rolling deployments trigger <code>too many clients</code>.
+            </p>
+          </article>
+          <article class="pitfall-card">
+            <h3>4. Multiplex with PgBouncer Transaction Mode</h3>
+            <p>
+              PgBouncer uses only ~2 KB per client connection and multiplexes thousands of idle app/serverless clients
+              onto a lean 20–50 backend connection pool, delivering both high concurrency and low DB latency.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="content-section">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What is the HikariCP formula for PostgreSQL connection pool size?</summary>
+            <div class="faq-answer">
+              <p>The classic HikariCP rule of thumb is <code>connections = (core_count * 2) + effective_spindle_count</code>. On modern NVMe/SSD databases, active simultaneous queries peak near 2&times; to 4&times; CPU cores; opening hundreds of active direct connections causes CPU context-switching overhead and degrades tail latency.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How much RAM does each PostgreSQL connection use?</summary>
+            <div class="faq-answer">
+              <p>Each PostgreSQL backend process consumes roughly 9–10 MB of RAM on average (and more when running complex sorts with high <code>work_mem</code>). Keeping total connection memory under 25% of database RAM protects <code>shared_buffers</code> and OS page cache from OOM crashes.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>When should I use PgBouncer transaction pooling vs. direct connections?</summary>
+            <div class="faq-answer">
+              <p>Use PgBouncer (or Supavisor) in transaction mode whenever you run serverless functions (Vercel, AWS Lambda), Kubernetes autoscaling pods, or microservices where total app replicas multiplied by per-instance pool size approaches PostgreSQL's safe <code>max_connections</code>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Why does Prisma throw <code>too many connections</code> on serverless platforms?</summary>
+            <div class="faq-answer">
+              <p>Each serverless function instance initializes its own PrismaClient pool. If 50 concurrent functions each open 5 connections, they immediately demand 250 Postgres connections. Use a transaction pooler with <code>?pgbouncer=true&amp;connection_limit=1</code> (or <code>2</code>) in your <code>DATABASE_URL</code>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Links -->
+    <section class="content-section">
+      <div class="container">
+        <h2>More Client-Side DevOps &amp; Database Tools</h2>
+        <div class="tools-grid">
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Database</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA Config Generator</a></h3>
+              <p>Tune WAL mode, <code>cache_size</code>, <code>mmap_size</code>, and <code>busy_timeout</code> for production SQLite.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/sqlite-pragma-config-generator">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Containers</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/docker-compose-to-podman-quadlet">Docker Compose to Podman Quadlet Converter</a></h3>
+              <p>Convert <code>docker-compose.yml</code> to rootless Podman Quadlet systemd units with ZIP export.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/docker-compose-to-podman-quadlet">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Web Server</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddyfile Converter</a></h3>
+              <p>Translate Nginx reverse proxy, SPA, and PHP-FPM configs into clean auto-HTTPS Caddyfiles.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/nginx-to-caddyfile-converter">Open Tool &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
+      <div class="footer-links">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+        <a href="/tools/docker-compose-to-podman-quadlet">Podman Quadlet</a>
+        <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/postgres-tool-ui.js"></script>
+</body>
+</html>

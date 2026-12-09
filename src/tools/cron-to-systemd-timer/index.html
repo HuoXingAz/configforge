@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cron to Systemd Timer Converter — OnCalendar | {{SITE_NAME}}</title>
+  <meta name="description" content="Convert 5-field Crontab schedules to systemd OnCalendar= syntax with paired .timer and .service files, next 5 run times preview, and systemctl commands." />
+  <meta name="keywords" content="cron to systemd timer converter, crontab to systemd oncalendar, systemd timer generator, cron to oncalendar converter, systemd timer vs cron, persistent systemd timer generator" />
+  <link rel="canonical" href="{{SITE_URL}}/tools/cron-to-systemd-timer" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_NAME}}" />
+  <meta property="og:title" content="Cron to Systemd Timer Converter" />
+  <meta property="og:description" content="Translate Crontab schedules to systemd OnCalendar= with paired .service + .timer units, next 5 run times preview, and systemctl enable commands." />
+  <meta property="og:url" content="{{SITE_URL}}/tools/cron-to-systemd-timer" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Cron to Systemd Timer Converter",
+        "url": "{{SITE_URL}}/tools/cron-to-systemd-timer",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free 100% client-side Cron to systemd timer converter that translates 5-field Crontab expressions into OnCalendar= syntax, previews the next 5 execution times, and generates paired .timer and .service unit files."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+          { "@type": "ListItem", "position": 2, "name": "Cron to Systemd Timer Converter", "item": "{{SITE_URL}}/tools/cron-to-systemd-timer" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does Persistent=true do in a systemd timer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When Persistent=true is set in the [Timer] section, systemd records the last trigger timestamp on disk. If the server was powered off or rebooting during a scheduled run, systemd automatically catches up and executes the missed job shortly after boot — something classic cron cannot do without anacron."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I verify my systemd OnCalendar= syntax on Linux?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run systemd-analyze calendar --iterations=5 'Mon..Fri *-*-* 02:30:00' directly in your terminal. systemd-analyze parses the exact calendar specification, normalizes it, and prints the next 5 trigger timestamps in your server's timezone."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why migrate from Crontab to systemd timers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Systemd timers provide structured journald logging (journalctl -u job.service), built-in catch-up via Persistent=true, randomized jitter via RandomizedDelaySec=, resource isolation (MemoryMax=/CPUQuota=), dependency ordering (After=network-online.target), and effortless on-demand testing with systemctl start job.service."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I monitor if a systemd timer silently fails?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Add an ExecStartPost= heartbeat curl ping to your .service unit. Because systemd only runs ExecStartPost= when ExecStart succeeds with exit code 0, an external uptime monitor like Better Stack will immediately alert you if the job crashes, hangs, or fails to run."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator" class="hide-mobile">SQLite</a>
+        <a href="/tools/docker-compose-to-podman-quadlet" class="hide-mobile">Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator" class="hide-mobile">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer" aria-current="page">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx→Caddy</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Linux &amp; DevOps</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Cron to Systemd Timer Converter</span>
+      </nav>
+      <div class="hero-row">
+        <div>
+          <h1>Cron to Systemd Timer Converter</h1>
+          <p class="hero-subtitle">
+            Translate standard 5-field Crontab expressions (or full crontab lines) into systemd
+            <code>OnCalendar=</code> syntax with paired <code>.timer</code> and <code>.service</code> unit files,
+            next 5 trigger time previews, and ready-to-run <code>systemctl</code> commands.
+          </p>
+        </div>
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span>100% Client-Side &bull; Your configs never leave your browser</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="workbench-section" aria-label="Interactive Cron to Systemd Timer Converter">
+      <div class="container">
+        <div class="preset-bar" role="group" aria-label="Cron presets">
+          <button class="preset-btn active" type="button" data-preset="weekday-backup">
+            <span class="preset-title">Weekdays 02:30 AM</span>
+            <span class="preset-desc"><code>30 2 * * 1-5</code> &bull; Nightly DB backup</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="every-15m">
+            <span class="preset-title">Every 15 Minutes</span>
+            <span class="preset-desc"><code>*/15 * * * *</code> &bull; Metrics / sync</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="sunday-cleanup">
+            <span class="preset-title">Sundays 03:00 AM</span>
+            <span class="preset-desc"><code>0 3 * * 0</code> &bull; Weekly disk cleanup</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="monthly-report">
+            <span class="preset-title">1st of Month 00:05</span>
+            <span class="preset-desc"><code>5 0 1 * *</code> &bull; Monthly billing job</span>
+          </button>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- Controls -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">1. Crontab Expression &amp; Service Options</h2>
+            </div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="cron-input">Cron Expression or Full Crontab Line</label>
+                </div>
+                <input
+                  id="cron-input"
+                  class="text-input mono"
+                  type="text"
+                  placeholder="30 2 * * 1-5 /usr/local/bin/backup.sh"
+                />
+                <div class="cron-fields-bar" aria-label="Parsed cron fields">
+                  <div class="cron-field-pill"><span>Min</span><strong id="f-min">30</strong></div>
+                  <div class="cron-field-pill"><span>Hour</span><strong id="f-hour">2</strong></div>
+                  <div class="cron-field-pill"><span>Day</span><strong id="f-dom">*</strong></div>
+                  <div class="cron-field-pill"><span>Month</span><strong id="f-mon">*</strong></div>
+                  <div class="cron-field-pill"><span>Weekday</span><strong id="f-dow">1-5</strong></div>
+                </div>
+              </div>
+
+              <div class="control-group input-row-2">
+                <div>
+                  <label class="control-label" for="unit-name" style="display:block;margin-bottom:6px;">Unit Name</label>
+                  <input id="unit-name" class="text-input mono" type="text" placeholder="db-backup" />
+                </div>
+                <div>
+                  <label class="control-label" for="unit-user" style="display:block;margin-bottom:6px;">Run As User</label>
+                  <input id="unit-user" class="text-input mono" type="text" placeholder="root" />
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="unit-desc" style="display:block;margin-bottom:6px;">Description</label>
+                <input id="unit-desc" class="text-input" type="text" placeholder="Nightly Database Backup" />
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="unit-cmd" style="display:block;margin-bottom:6px;">Override Command (optional)</label>
+                <input id="unit-cmd" class="text-input mono" type="text" placeholder="Auto-extracted from crontab line above" />
+              </div>
+
+              <div class="control-group input-row-2">
+                <div>
+                  <label class="control-label" for="unit-delay" style="display:block;margin-bottom:6px;">RandomizedDelaySec</label>
+                  <select id="unit-delay" class="select-input">
+                    <option value="0" selected>None (Exact)</option>
+                    <option value="1m">1m (1 minute jitter)</option>
+                    <option value="5m">5m (5 minutes jitter)</option>
+                    <option value="15m">15m (15 minutes jitter)</option>
+                    <option value="1h">1h (1 hour jitter)</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="control-label" style="display:block;margin-bottom:6px;">Timer Scope</span>
+                  <div class="segmented" style="grid-template-columns: repeat(2, 1fr);" role="group">
+                    <button class="seg-btn active" type="button" data-scope="system">System</button>
+                    <button class="seg-btn" type="button" data-scope="user">User</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="toggles-list">
+                <label class="toggle-item">
+                  <span class="toggle-text">
+                    <strong>Catch Up Missed Runs (<code>Persistent=true</code>)</strong>
+                    <span>Runs missed jobs immediately after server reboot or downtime.</span>
+                  </span>
+                  <input id="toggle-persistent" class="toggle-input" type="checkbox" checked />
+                </label>
+
+                <label class="toggle-item">
+                  <span class="toggle-text">
+                    <strong>Add Heartbeat Failure Monitoring (<code>ExecStartPost</code>)</strong>
+                    <span>Ping an external heartbeat URL on success so you get alerted if this timer silently fails.</span>
+                  </span>
+                  <input id="toggle-heartbeat" class="toggle-input" type="checkbox" />
+                </label>
+
+                <div id="heartbeat-url-group" style="display:none;padding-left:2px;">
+                  <label class="control-label" for="heartbeat-url" style="display:block;margin-bottom:6px;">Heartbeat Ping URL (Healthchecks / Better Stack / Uptime Kuma)</label>
+                  <input id="heartbeat-url" class="text-input mono" type="text" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output Column -->
+          <div class="output-stack">
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Translated systemd Schedule</h2>
+                <code id="oncalendar-display" class="mono" style="color:var(--accent);font-size:0.84rem;font-weight:700;">OnCalendar=Mon..Fri *-*-* 02:30:00</code>
+              </div>
+              <div class="panel-body">
+                <p class="control-hint" style="margin:0 0 10px;">Next 5 scheduled executions (local timezone &amp; UTC):</p>
+                <ul id="next-runs-list" class="schedule-list"></ul>
+              </div>
+            </div>
+
+            <div id="warnings-container" class="warnings-stack" aria-live="polite"></div>
+
+            <div class="panel">
+              <div class="code-tabs-bar">
+                <div class="tabs-list" role="tablist" aria-label="Generated systemd files">
+                  <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="timer">db-backup.timer</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="service">db-backup.service</button>
+                  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="commands">Install &amp; Verify</button>
+                </div>
+                <div class="code-actions">
+                  <button id="btn-download-zip" class="action-btn" type="button">Download .zip</button>
+                  <button id="btn-copy" class="action-btn primary" type="button">Copy</button>
+                </div>
+              </div>
+              <div class="code-wrapper">
+                <pre><code id="code-output">[Unit]
+Description=Timer for Nightly Database Backup
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 02:30:00
+Persistent=true
+Unit=db-backup.service
+
+[Install]
+WantedBy=timers.target</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual Affiliate Section -->
+    <section class="affiliate-section" aria-label="Cron Monitoring and Linux VPS Hosting">
+      <div class="container">
+        <div class="affiliate-box">
+          <div class="affiliate-head">
+            <h2>Need Reliable Infrastructure for Scheduled Jobs?</h2>
+            <span class="disclosure-tag">Recommended Ops Stack &bull; Affiliate Disclosure: We may earn a commission at no extra cost to you.</span>
+          </div>
+          <div class="affiliate-grid">
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{VULTR_STD_BADGE}}</span>
+                <h3>{{VULTR_STD_NAME}}</h3>
+                <p>Run lightweight Linux VPS instances with systemd timers and journald logging across 32 global regions with predictable NVMe performance.</p>
+              </div>
+              <a class="cta-link" href="{{VULTR_STD_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{VULTR_STD_CTA}} &rarr;</a>
+            </article>
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{RAILWAY_BADGE}}</span>
+                <h3>{{RAILWAY_NAME}} Cron Jobs</h3>
+                <p>Skip managing systemd unit files on a VPS — schedule containerized cron tasks with built-in logs and $20 free starter credit.</p>
+              </div>
+              <a class="cta-link" href="{{RAILWAY_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{RAILWAY_CTA}} &rarr;</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cheat Sheet -->
+    <section class="content-section">
+      <div class="container">
+        <h2>Crontab vs. Systemd <code>OnCalendar=</code> Syntax Cheat Sheet</h2>
+        <p class="section-lead">Systemd uses the format <code>DayOfWeek Year-Month-Day Hour:Minute:Second</code> with double dots (<code>..</code>) for ranges.</p>
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Schedule</th>
+                  <th>Crontab Expression</th>
+                  <th>Systemd <code>OnCalendar=</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Every 15 minutes</td>
+                  <td><code class="mono">*/15 * * * *</code></td>
+                  <td><code class="mono">*-*-* *:00/15:00</code></td>
+                </tr>
+                <tr>
+                  <td>Weekdays at 02:30</td>
+                  <td><code class="mono">30 2 * * 1-5</code></td>
+                  <td><code class="mono">Mon..Fri *-*-* 02:30:00</code></td>
+                </tr>
+                <tr>
+                  <td>Every Sunday at 03:00</td>
+                  <td><code class="mono">0 3 * * 0</code></td>
+                  <td><code class="mono">Sun *-*-* 03:00:00</code></td>
+                </tr>
+                <tr>
+                  <td>1st of every month</td>
+                  <td><code class="mono">0 0 1 * *</code></td>
+                  <td><code class="mono">*-*-01 00:00:00</code> (or <code class="mono">monthly</code>)</td>
+                </tr>
+                <tr>
+                  <td>Every 2 hours, 9 AM–5 PM</td>
+                  <td><code class="mono">0 9-17/2 * * *</code></td>
+                  <td><code class="mono">*-*-* 09..17/2:00:00</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="content-section">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What does <code>Persistent=true</code> do in a systemd timer?</summary>
+            <div class="faq-answer">
+              <p>When <code>Persistent=true</code> is set in the <code>[Timer]</code> section, systemd records the last trigger timestamp on disk. If the server was powered off or rebooting during a scheduled run, systemd automatically catches up and executes the missed job shortly after boot.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How can I verify my systemd <code>OnCalendar=</code> syntax on Linux?</summary>
+            <div class="faq-answer">
+              <p>Run <code>systemd-analyze calendar --iterations=5 "Mon..Fri *-*-* 02:30:00"</code> directly in your terminal. It parses and normalizes the schedule and displays the exact next 5 trigger times.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Why migrate from Crontab to systemd timers?</summary>
+            <div class="faq-answer">
+              <p>Systemd timers give you structured <code>journalctl</code> logs, automatic missed-run recovery (<code>Persistent=true</code>), randomized jitter (<code>RandomizedDelaySec=</code>), cgroup resource limits, and easy manual test execution with <code>systemctl start job.service</code>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How do I monitor if a systemd timer silently fails?</summary>
+            <div class="faq-answer">
+              <p>Toggle on <strong>Add Heartbeat Failure Monitoring</strong> above to insert an <code>ExecStartPost=</code> curl ping into your <code>.service</code> file. Because <code>ExecStartPost</code> only runs on exit code 0, Better Stack immediately alerts you if the job crashes or misses its schedule.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Links -->
+    <section class="content-section">
+      <div class="container">
+        <h2>More Client-Side DevOps &amp; Database Tools</h2>
+        <div class="tools-grid">
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Containers</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/docker-compose-to-podman-quadlet">Docker Compose to Podman Quadlet Converter</a></h3>
+              <p>Convert <code>docker-compose.yml</code> into rootless Podman systemd Quadlet units with ZIP export.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/docker-compose-to-podman-quadlet">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Database</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/postgres-connection-pool-calculator">Postgres Connection Pool Size Calculator</a></h3>
+              <p>Size <code>max_connections</code>, PgBouncer, Prisma, and HikariCP pools from CPU, RAM, and replicas.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/postgres-connection-pool-calculator">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Web Server</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddyfile Converter</a></h3>
+              <p>Convert Nginx reverse proxy, static SPA, and PHP-FPM server blocks into auto-HTTPS Caddyfiles.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/nginx-to-caddyfile-converter">Open Tool &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
+      <div class="footer-links">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+        <a href="/tools/docker-compose-to-podman-quadlet">Podman Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
+        <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/cron-tool-ui.js"></script>
+</body>
+</html>

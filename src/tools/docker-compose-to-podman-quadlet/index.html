@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docker Compose to Podman Quadlet Converter | {{SITE_NAME}}</title>
+  <meta name="description" content="Convert docker-compose.yml to rootless Podman Quadlet units (.container, .network, .volume, .pod) 100% client-side with ZIP export and systemd commands." />
+  <meta name="keywords" content="docker compose to podman quadlet converter, compose to quadlet online, podman quadlet generator, podlet online alternative, docker compose to systemd container unit, rootless podman quadlet" />
+  <link rel="canonical" href="{{SITE_URL}}/tools/docker-compose-to-podman-quadlet" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_NAME}}" />
+  <meta property="og:title" content="Docker Compose to Podman Quadlet Converter" />
+  <meta property="og:description" content="Paste docker-compose.yml and export rootless Podman Quadlet .container, .network, and .volume systemd files as a ZIP — 100% client-side." />
+  <meta property="og:url" content="{{SITE_URL}}/tools/docker-compose-to-podman-quadlet" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Docker Compose to Podman Quadlet Converter",
+        "url": "{{SITE_URL}}/tools/docker-compose-to-podman-quadlet",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "100% client-side online converter that transforms docker-compose.yml stacks into Podman Quadlet systemd units (.container, .network, .volume, .pod) with one-click ZIP export and rootless systemctl activation commands."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+          { "@type": "ListItem", "position": 2, "name": "Docker Compose to Podman Quadlet Converter", "item": "{{SITE_URL}}/tools/docker-compose-to-podman-quadlet" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Where do I put Podman Quadlet files for rootless containers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Place rootless .container, .network, .volume, and .pod files in ~/.config/containers/systemd/ (for system-wide rootful containers, use /etc/containers/systemd/). Then run systemctl --user daemon-reload so Podman's Quadlet generator creates the native systemd service units."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do rootless Podman Quadlet containers stop when I log out of SSH?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "By default, Linux stops user systemd instances when the user's last login session ends. Run loginctl enable-linger $USER once on the host so your rootless Quadlet containers start on boot and keep running after logout."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is this different from installing podlet locally?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "podlet is a great Rust CLI tool, but requires compiling or installing a binary locally. This online Docker Compose to Podman Quadlet converter runs 100% inside your browser with zero installation, splits multi-service Compose files into tabbed Quadlet units, and packages them as a single ZIP archive."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need :Z on bind mount volumes in Podman Quadlet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On SELinux-enforcing distros such as Fedora, RHEL, Rocky Linux, and AlmaLinux, adding :Z to host bind mounts instructs Podman to relabel the directory for private container access. On Ubuntu or Debian without SELinux, you can leave SELinux relabeling off."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator" class="hide-mobile">SQLite</a>
+        <a href="/tools/docker-compose-to-podman-quadlet" aria-current="page">Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator" class="hide-mobile">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer" class="hide-mobile">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx→Caddy</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Containers &amp; DevOps</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Docker Compose to Podman Quadlet Converter</span>
+      </nav>
+      <div class="hero-row">
+        <div>
+          <h1>Docker Compose to Podman Quadlet Converter</h1>
+          <p class="hero-subtitle">
+            Convert <code>docker-compose.yml</code> into daemonless, rootless Podman Quadlet units
+            (<code>.container</code>, <code>.network</code>, <code>.volume</code>, <code>.pod</code>) with one-click ZIP export and systemd activation commands — no local CLI install required.
+          </p>
+        </div>
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span>100% Client-Side &bull; Your configs never leave your browser</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="workbench-section" aria-label="Interactive Docker Compose to Podman Quadlet Converter">
+      <div class="container">
+        <!-- Example Presets -->
+        <div class="preset-bar" style="grid-template-columns: repeat(3, minmax(0, 1fr));" role="group" aria-label="Compose example templates">
+          <button class="preset-btn active" type="button" data-example="web-postgres-redis">
+            <span class="preset-title">Web App + Postgres + Redis</span>
+            <span class="preset-desc">Multi-container stack with healthchecks, volumes &amp; network</span>
+          </button>
+          <button class="preset-btn" type="button" data-example="caddy-proxy">
+            <span class="preset-title">Caddy + Go API</span>
+            <span class="preset-desc">Reverse proxy with bind mounts, env_file &amp; read-only rootfs</span>
+          </button>
+          <button class="preset-btn" type="button" data-example="wordpress">
+            <span class="preset-title">WordPress + MariaDB</span>
+            <span class="preset-desc">Classic CMS stack with auto-generated default network</span>
+          </button>
+        </div>
+
+        <!-- Options Strip -->
+        <div class="panel" style="margin-bottom: 18px;">
+          <div class="panel-body" style="padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+            <div class="toolbar-inline">
+              <span class="control-label">Deployment Scope:</span>
+              <div class="segmented" style="grid-template-columns: repeat(2, auto);" role="group">
+                <button class="seg-btn active" type="button" data-scope="rootless">Rootless (~/.config)</button>
+                <button class="seg-btn" type="button" data-scope="rootful">System-Wide (/etc)</button>
+              </div>
+            </div>
+            <div class="toolbar-inline" style="gap: 18px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;">
+                <input id="toggle-autoupdate" type="checkbox" checked class="toggle-input" style="margin:0;" />
+                <span><code>AutoUpdate=registry</code></span>
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;">
+                <input id="toggle-selinux" type="checkbox" class="toggle-input" style="margin:0;" />
+                <span>SELinux <code>:Z</code> bind mounts</span>
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;">
+                <input id="toggle-pod" type="checkbox" class="toggle-input" style="margin:0;" />
+                <span>Group into <code>.pod</code></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-workbench">
+          <!-- Left: Compose Editor -->
+          <div class="panel">
+            <div class="code-tabs-bar">
+              <span class="panel-title">1. Paste <code>docker-compose.yml</code></span>
+              <span class="control-hint" style="margin:0;">Parsed locally in JS</span>
+            </div>
+            <textarea
+              id="compose-input"
+              class="code-editor"
+              spellcheck="false"
+              aria-label="docker-compose.yml input"
+            ></textarea>
+          </div>
+
+          <!-- Right: Generated Quadlet Output -->
+          <div class="output-stack">
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-label">Containers</span>
+                <span id="stat-containers" class="metric-val good">3</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Networks</span>
+                <span id="stat-networks" class="metric-val">1</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Volumes</span>
+                <span id="stat-volumes" class="metric-val">2</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Export Bundle</span>
+                <span id="stat-files" class="metric-val good">6 files</span>
+              </div>
+            </div>
+
+            <div id="warnings-container" class="warnings-stack" aria-live="polite"></div>
+
+            <div class="panel">
+              <div class="code-tabs-bar">
+                <div id="quadlet-file-tabs" class="tabs-list" role="tablist" aria-label="Generated Quadlet files"></div>
+                <div class="code-actions">
+                  <button id="btn-copy-file" class="action-btn" type="button">Copy File</button>
+                  <button id="btn-download-zip" class="action-btn primary" type="button">Download .zip</button>
+                </div>
+              </div>
+              <div class="code-wrapper">
+                <pre><code id="quadlet-code-output">[Unit]
+Description=web container (Podman Quadlet)
+[Container]
+Image=ghcr.io/acme/webapp:latest
+PublishPort=8080:3000</code></pre>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="code-tabs-bar">
+                <span class="panel-title">2. Linux / Systemd Activation Commands</span>
+                <button id="btn-copy-cmds" class="action-btn" type="button">Copy Commands</button>
+              </div>
+              <div class="code-wrapper">
+                <pre><code id="quadlet-commands-output">mkdir -p ~/.config/containers/systemd
+loginctl enable-linger $USER
+systemctl --user daemon-reload</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual Affiliate Section -->
+    <section class="affiliate-section" aria-label="Recommended Linux Hosting for Podman">
+      <div class="container">
+        <div class="affiliate-box">
+          <div class="affiliate-head">
+            <h2>Need a Clean Linux Host for Rootless Podman?</h2>
+            <span class="disclosure-tag">Recommended Infrastructure &bull; Affiliate Disclosure: We may earn a commission at no extra cost to you.</span>
+          </div>
+          <div class="affiliate-grid">
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{VULTR_CREDIT_BADGE}}</span>
+                <h3>{{VULTR_CREDIT_NAME}}</h3>
+                <p>Spin up clean Fedora, Rocky Linux, or Ubuntu NVMe hosts for Rootless Podman Quadlets — test with $300 in free Vultr credit.</p>
+              </div>
+              <a class="cta-link" href="{{VULTR_CREDIT_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{VULTR_CREDIT_CTA}} &rarr;</a>
+            </article>
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">Skip Server Maintenance? &bull; $20 Credit</span>
+                <h3>{{RAILWAY_NAME}} Containers</h3>
+                <p>Skip systemd &amp; VPS management altogether — deploy Dockerfiles and multi-service stacks on Railway in seconds.</p>
+              </div>
+              <a class="cta-link" href="{{RAILWAY_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{RAILWAY_CTA}} &rarr;</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reference Mapping Cheat Sheet -->
+    <section class="content-section">
+      <div class="container">
+        <h2>Docker Compose to Podman Quadlet Mapping Cheat Sheet</h2>
+        <p class="section-lead">
+          Podman 4.4+ integrates natively with systemd via Quadlet, replacing the deprecated <code>podman generate systemd</code> workflow with declarative INI unit files.
+        </p>
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Docker Compose Key</th>
+                  <th>Quadlet Section &amp; Key</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="mono">image:</code></td>
+                  <td><code class="mono">[Container] Image=</code></td>
+                  <td>Use fully-qualified registry names (e.g. <code>docker.io/library/postgres:16</code>).</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">ports:</code></td>
+                  <td><code class="mono">[Container] PublishPort=</code></td>
+                  <td>Rootless Podman binds ports &ge; 1024 by default unless <code>net.ipv4.ip_unprivileged_port_start=80</code> is set.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">volumes:</code></td>
+                  <td><code class="mono">[Container] Volume=</code></td>
+                  <td>Named volumes map to <code>name.volume:/path</code> paired with a <code>name.volume</code> file.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">networks:</code></td>
+                  <td><code class="mono">[Container] Network=</code></td>
+                  <td>References a <code>name.network</code> Quadlet unit for automatic DNS service discovery.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">depends_on:</code></td>
+                  <td><code class="mono">[Unit] After= &amp; Requires=</code></td>
+                  <td>Enforces startup order natively inside systemd without brittle wait scripts.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">restart:</code></td>
+                  <td><code class="mono">[Service] Restart=</code></td>
+                  <td><code>unless-stopped</code> / <code>always</code> translate to <code>Restart=always</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="content-section">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Where do I put Podman Quadlet files for rootless containers?</summary>
+            <div class="faq-answer">
+              <p>Place rootless <code>.container</code>, <code>.network</code>, <code>.volume</code>, and <code>.pod</code> files in <code>~/.config/containers/systemd/</code> (for system-wide rootful containers, use <code>/etc/containers/systemd/</code>). Then run <code>systemctl --user daemon-reload</code> so Podman's Quadlet generator creates the native systemd service units.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Why do rootless Podman Quadlet containers stop when I log out of SSH?</summary>
+            <div class="faq-answer">
+              <p>By default, Linux stops user systemd instances when the user's last login session ends. Run <code>loginctl enable-linger $USER</code> once on the host so your rootless Quadlet containers start on boot and keep running after logout.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How is this different from installing <code>podlet</code> locally?</summary>
+            <div class="faq-answer">
+              <p><code>podlet</code> is a great Rust CLI tool, but requires compiling or installing a binary locally. This online converter runs 100% inside your browser with zero installation, splits multi-service Compose files into tabbed Quadlet units, and packages them as a single ZIP archive.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Do I need <code>:Z</code> on bind mount volumes in Podman Quadlet?</summary>
+            <div class="faq-answer">
+              <p>On SELinux-enforcing distros such as Fedora, RHEL, Rocky Linux, and AlmaLinux, adding <code>:Z</code> to host bind mounts instructs Podman to relabel the directory for private container access. On Ubuntu or Debian without SELinux, leave SELinux relabeling off.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Links -->
+    <section class="content-section">
+      <div class="container">
+        <h2>More Client-Side DevOps &amp; Database Tools</h2>
+        <div class="tools-grid">
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Database</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA Config Generator</a></h3>
+              <p>Generate production WAL mode, <code>cache_size</code>, and <code>busy_timeout</code> configs for SQL, Node, Bun, Python, Go, and Rails 8.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/sqlite-pragma-config-generator">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Linux &amp; DevOps</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/cron-to-systemd-timer">Cron to Systemd Timer Converter</a></h3>
+              <p>Translate Crontab schedules to systemd <code>OnCalendar=</code> with paired <code>.service</code> + <code>.timer</code> files.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/cron-to-systemd-timer">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Web Server</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddyfile Converter</a></h3>
+              <p>Migrate Nginx reverse proxy, static SPA, and PHP-FPM configs to clean auto-HTTPS Caddyfiles.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/nginx-to-caddyfile-converter">Open Tool &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
+      <div class="footer-links">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+        <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/quadlet-tool-ui.js"></script>
+</body>
+</html>

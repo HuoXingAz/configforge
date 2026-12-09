@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{SITE_NAME}} — Client-Side DevOps &amp; Database Tools</title>
+  <meta name="description" content="{{TAGLINE}}" />
+  <link rel="canonical" href="{{SITE_URL}}/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_NAME}}" />
+  <meta property="og:title" content="{{SITE_NAME}} — Client-Side DevOps &amp; Database Config Generators" />
+  <meta property="og:description" content="{{TAGLINE}}" />
+  <meta property="og:url" content="{{SITE_URL}}/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "{{SITE_NAME}}",
+    "url": "{{SITE_URL}}/",
+    "description": "{{TAGLINE}}"
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/" aria-current="page">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator" class="hide-mobile">SQLite</a>
+        <a href="/tools/docker-compose-to-podman-quadlet" class="hide-mobile">Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator" class="hide-mobile">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer" class="hide-mobile">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx→Caddy</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hub-hero">
+    <div class="container">
+      <div class="privacy-pill">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>100% Client-Side &bull; Zero Login &bull; Configs Never Leave Your Browser</span>
+      </div>
+      <h1>Production Config Generators for Backend &amp; DevOps Engineers</h1>
+      <p>
+        Skip stale forum threads and hand-rolled syntax mistakes. Tune database PRAGMAs, calculate connection pools,
+        and convert infrastructure configs instantly inside your browser.
+      </p>
+    </div>
+  </section>
+
+  <main>
+    <section class="content-section" style="border-top: none;">
+      <div class="container">
+        <h2>All 5 Live Developer Tools</h2>
+        <p class="section-lead">
+          Every utility runs 100% locally in your browser with copy-ready production snippets, ZIP export, and zero telemetry.
+        </p>
+
+        <div class="tools-grid">
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Database</span>
+                <span class="status-pill live">Live Now</span>
+              </div>
+              <h3><a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA Config Generator</a></h3>
+              <p>
+                Tune WAL mode, <code>busy_timeout</code>, <code>cache_size</code>, and <code>mmap_size</code> for
+                Rails 8, Next.js, Go, Bun, and Python production deployments.
+              </p>
+            </div>
+            <a class="tool-card-cta" href="/tools/sqlite-pragma-config-generator">Open Generator &rarr;</a>
+          </article>
+
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Containers &amp; DevOps</span>
+                <span class="status-pill live">Live Now</span>
+              </div>
+              <h3><a href="/tools/docker-compose-to-podman-quadlet">Docker Compose to Podman Quadlet Converter</a></h3>
+              <p>
+                Paste <code>docker-compose.yml</code> and export rootless <code>.container</code>,
+                <code>.network</code>, <code>.volume</code>, and <code>.pod</code> systemd Quadlet files as a ZIP.
+              </p>
+            </div>
+            <a class="tool-card-cta" href="/tools/docker-compose-to-podman-quadlet">Open Converter &rarr;</a>
+          </article>
+
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Database Architecture</span>
+                <span class="status-pill live">Live Now</span>
+              </div>
+              <h3><a href="/tools/postgres-connection-pool-calculator">Postgres Connection Pool Size Calculator</a></h3>
+              <p>
+                Size <code>max_connections</code>, PgBouncer, Prisma, HikariCP, and SQLAlchemy pools based on CPU, RAM,
+                and replica counts.
+              </p>
+            </div>
+            <a class="tool-card-cta" href="/tools/postgres-connection-pool-calculator">Open Calculator &rarr;</a>
+          </article>
+
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Linux &amp; DevOps</span>
+                <span class="status-pill live">Live Now</span>
+              </div>
+              <h3><a href="/tools/cron-to-systemd-timer">Cron to Systemd Timer Converter</a></h3>
+              <p>
+                Convert Crontab schedules to systemd <code>OnCalendar=</code> with paired <code>.service</code> and
+                <code>.timer</code> files plus next-5-run preview.
+              </p>
+            </div>
+            <a class="tool-card-cta" href="/tools/cron-to-systemd-timer">Open Converter &rarr;</a>
+          </article>
+
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta">
+                <span class="category-tag">Web Server</span>
+                <span class="status-pill live">Live Now</span>
+              </div>
+              <h3><a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddyfile Converter</a></h3>
+              <p>
+                Translate Nginx <code>server</code>, <code>upstream</code>, and <code>location</code> blocks into clean
+                auto-HTTPS Caddyfiles with migration warnings.
+              </p>
+            </div>
+            <a class="tool-card-cta" href="/tools/nginx-to-caddyfile-converter">Open Converter &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
+      <div class="footer-links">
+        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+        <a href="/tools/docker-compose-to-podman-quadlet">Podman Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initTheme } from '/assets/js/theme.js';
+    initTheme();
+  </script>
+</body>
+</html>

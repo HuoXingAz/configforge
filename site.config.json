@@ -1,0 +1,30 @@
+{
+  "siteName": "ConfigForge",
+  "tagline": "Free 100% client-side DevOps & database config tools: SQLite PRAGMA, Podman Quadlet, Postgres pool, systemd timers, and Nginx to Caddyfile.",
+  "siteUrl": "https://configforge.dev",
+  "twitterHandle": "",
+  "lastModified": "2026-12-09",
+  "affiliates": {
+    "vultr_standard": {
+      "name": "Vultr NVMe Cloud VPS",
+      "url": "https://www.vultr.com/?ref=9940612",
+      "badge": "Dedicated NVMe Linux VPS",
+      "highlight": "Fast local NVMe SSD instances across 32 global regions — predictable IOPS for single-node SQLite, systemd timers, and Linux servers.",
+      "cta": "Launch on Vultr"
+    },
+    "vultr_credit": {
+      "name": "Vultr Cloud Compute & Managed DB",
+      "url": "https://www.vultr.com/?ref=9940613-9J",
+      "badge": "Includes $300 Free Trial Credit",
+      "highlight": "Test production NVMe VPS, Managed PostgreSQL, Podman hosts, or Caddy edge servers with $300 in free Vultr trial credit.",
+      "cta": "Claim $300 Vultr Credit"
+    },
+    "railway": {
+      "name": "Railway",
+      "url": "https://railway.com?referralCode=9flxpc",
+      "badge": "Zero-Ops PaaS + $20 Credit",
+      "highlight": "Deploy apps, containers, managed Postgres, cron jobs, and persistent NVMe volumes with automatic HTTPS and $20 starter credit.",
+      "cta": "Deploy on Railway"
+    }
+  }
+}

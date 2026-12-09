@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nginx to Caddyfile Converter — Online Tool | {{SITE_NAME}}</title>
+  <meta name="description" content="Convert Nginx server, location, upstream, proxy_pass, SPA, and PHP-FPM configs to clean Caddy v2 Caddyfiles 100% client-side. Strips SSL boilerplate." />
+  <meta name="keywords" content="nginx to caddyfile converter, convert nginx config to caddy, nginx reverse proxy to caddyfile, migrate nginx to caddy online, nginx php-fpm to caddyfile" />
+  <link rel="canonical" href="{{SITE_URL}}/tools/nginx-to-caddyfile-converter" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_NAME}}" />
+  <meta property="og:title" content="Nginx to Caddyfile Converter" />
+  <meta property="og:description" content="Paste your Nginx server {} blocks and convert them to clean Caddy v2 Caddyfiles 100% client-side." />
+  <meta property="og:url" content="{{SITE_URL}}/tools/nginx-to-caddyfile-converter" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Nginx to Caddyfile Converter",
+        "url": "{{SITE_URL}}/tools/nginx-to-caddyfile-converter",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "100% client-side Nginx to Caddyfile converter supporting reverse proxies, upstream load balancers, static SPAs, PHP-FPM, redirects, and headers while automatically removing redundant Certbot SSL and WebSocket boilerplate."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+          { "@type": "ListItem", "position": 2, "name": "Nginx to Caddyfile Converter", "item": "{{SITE_URL}}/tools/nginx-to-caddyfile-converter" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why did the converter remove my ssl_certificate and port 80 redirect blocks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Caddy v2 provisions and renews Let's Encrypt or ZeroSSL TLS certificates automatically for any public domain site address, and automatically redirects HTTP port 80 traffic to HTTPS port 443. Keeping manual Certbot paths or port-80 redirect blocks is unnecessary in Caddy."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need proxy_set_header Upgrade and Connection for WebSockets in Caddy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Caddy's reverse_proxy directive supports WebSockets, HTTP/2, and standard X-Forwarded-For / X-Forwarded-Proto / Host headers automatically out of the box."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between handle and handle_path in Caddyfile?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "handle /api/* forwards the full /api/... path to your upstream (equivalent to Nginx proxy_pass http://backend:8080 without a trailing slash). handle_path /api/* strips the /api prefix before forwarding (equivalent to Nginx proxy_pass http://backend:8080/ with a trailing slash)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I validate my converted Caddyfile before reloading Caddy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run caddy validate --config /etc/caddy/Caddyfile to check syntax, and caddy fmt --overwrite /etc/caddy/Caddyfile to format indentation cleanly before running sudo systemctl reload caddy."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">&gt;_</span>
+        <span>{{SITE_NAME}}</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator" class="hide-mobile">SQLite</a>
+        <a href="/tools/docker-compose-to-podman-quadlet" class="hide-mobile">Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator" class="hide-mobile">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer" class="hide-mobile">Cron Timer</a>
+        <a href="/tools/nginx-to-caddyfile-converter" aria-current="page">Nginx→Caddy</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Web Server &amp; Reverse Proxy</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Nginx to Caddyfile Converter</span>
+      </nav>
+      <div class="hero-row">
+        <div>
+          <h1>Nginx to Caddyfile Converter</h1>
+          <p class="hero-subtitle">
+            Paste your Nginx <code>server {}</code> and <code>upstream {}</code> blocks to translate reverse proxies,
+            load balancers, static SPAs, and PHP-FPM configs into clean Caddy v2 Caddyfiles — automatically stripping
+            redundant Certbot SSL and WebSocket boilerplate.
+          </p>
+        </div>
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span>100% Client-Side &bull; Your configs never leave your browser</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="workbench-section" aria-label="Interactive Nginx to Caddyfile Converter">
+      <div class="container">
+        <div class="preset-bar" role="group" aria-label="Nginx example templates">
+          <button class="preset-btn active" type="button" data-example="reverse-proxy">
+            <span class="preset-title">Reverse Proxy + SSL</span>
+            <span class="preset-desc">Certbot HTTPS, WebSockets &amp; <code>/api/</code> strip-prefix</span>
+          </button>
+          <button class="preset-btn" type="button" data-example="load-balancer">
+            <span class="preset-title">Load Balancer</span>
+            <span class="preset-desc"><code>upstream {}</code> + <code>least_conn</code> policy</span>
+          </button>
+          <button class="preset-btn" type="button" data-example="static-spa">
+            <span class="preset-title">Static React / Vue SPA</span>
+            <span class="preset-desc"><code>try_files</code> fallback, <code>gzip</code> &amp; redirects</span>
+          </button>
+          <button class="preset-btn" type="button" data-example="php-wordpress">
+            <span class="preset-title">PHP-FPM / WordPress</span>
+            <span class="preset-desc">Unix socket <code>fastcgi_pass</code> &rarr; <code>php_fastcgi</code></span>
+          </button>
+        </div>
+
+        <div class="split-workbench">
+          <!-- Left: Nginx Input -->
+          <div class="panel">
+            <div class="code-tabs-bar">
+              <span class="panel-title">1. Paste Nginx Config (<code>nginx.conf</code>)</span>
+              <span class="control-hint" style="margin:0;">Parsed locally in JS</span>
+            </div>
+            <textarea
+              id="nginx-input"
+              class="code-editor"
+              spellcheck="false"
+              aria-label="Nginx configuration input"
+            ></textarea>
+          </div>
+
+          <!-- Right: Caddyfile Output -->
+          <div class="output-stack">
+            <div class="metrics-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+              <div class="metric-card">
+                <span class="metric-label">Nginx Config</span>
+                <span id="stat-nginx-lines" class="metric-val">32 lines</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Caddyfile Output</span>
+                <span id="stat-caddy-lines" class="metric-val good">14 lines</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Boilerplate Removed</span>
+                <span id="stat-saved-pct" class="metric-val good">-56% boilerplate</span>
+              </div>
+            </div>
+
+            <div id="simplified-panel" class="panel" style="padding: 12px 16px;">
+              <strong style="font-size: 0.83rem; color: var(--accent);">Auto-Simplified by Caddy v2:</strong>
+              <div id="simplified-list" class="removed-list"></div>
+            </div>
+
+            <div id="warnings-container" class="warnings-stack" aria-live="polite"></div>
+
+            <div class="panel">
+              <div class="code-tabs-bar">
+                <span class="panel-title">2. Generated <code>Caddyfile</code></span>
+                <div class="code-actions">
+                  <button id="btn-download" class="action-btn" type="button">Download</button>
+                  <button id="btn-copy" class="action-btn primary" type="button">Copy Caddyfile</button>
+                </div>
+              </div>
+              <div class="code-wrapper">
+                <pre><code id="caddy-output">app.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual Affiliate Section -->
+    <section class="affiliate-section" aria-label="Managed Cloud Hosting and VPS Recommendations">
+      <div class="container">
+        <div class="affiliate-box">
+          <div class="affiliate-head">
+            <h2>Migrate &amp; Host Without Server Headaches</h2>
+            <span class="disclosure-tag">Recommended Hosting &bull; Affiliate Disclosure: We may earn a commission at no extra cost to you.</span>
+          </div>
+          <div class="affiliate-grid">
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{VULTR_CREDIT_BADGE}}</span>
+                <h3>{{VULTR_CREDIT_NAME}}</h3>
+                <p>Deploy Caddy v2 reverse proxies with automatic HTTPS on low-latency NVMe Linux servers — test with $300 in free Vultr trial credit.</p>
+              </div>
+              <a class="cta-link" href="{{VULTR_CREDIT_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{VULTR_CREDIT_CTA}} &rarr;</a>
+            </article>
+            <article class="affiliate-card">
+              <div>
+                <span class="affiliate-badge">{{RAILWAY_BADGE}}</span>
+                <h3>{{RAILWAY_NAME}} Auto-HTTPS Hosting</h3>
+                <p>Skip configuring Nginx or Caddy altogether — push code and get automatic TLS certificates, routing, and $20 starter credit.</p>
+              </div>
+              <a class="cta-link" href="{{RAILWAY_URL}}" target="_blank" rel="sponsored noopener noreferrer">{{RAILWAY_CTA}} &rarr;</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mapping Reference -->
+    <section class="content-section">
+      <div class="container">
+        <h2>Nginx to Caddyfile Directive Cheat Sheet</h2>
+        <p class="section-lead">Most Nginx production configs shrink by 50%–75% when migrated to Caddy v2 because TLS, HTTP/2, WebSockets, and forwarding headers work out of the box.</p>
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nginx Directive</th>
+                  <th>Caddyfile Equivalent</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="mono">proxy_pass http://127.0.0.1:3000;</code></td>
+                  <td><code class="mono">reverse_proxy 127.0.0.1:3000</code></td>
+                  <td>WebSockets &amp; <code>X-Forwarded-*</code> headers are automatic.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">location /api/ { proxy_pass http://app:8080/; }</code></td>
+                  <td><code class="mono">handle_path /api/* { reverse_proxy app:8080 }</code></td>
+                  <td><code>handle_path</code> strips the matched prefix like Nginx's trailing slash.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">try_files $uri $uri/ /index.html;</code></td>
+                  <td><code class="mono">try_files {path} /index.html</code> + <code class="mono">file_server</code></td>
+                  <td>Standard single-page app (React/Vue/Svelte) routing fallback.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">fastcgi_pass unix:/run/php/php8.3-fpm.sock;</code></td>
+                  <td><code class="mono">php_fastcgi unix//run/php/php8.3-fpm.sock</code></td>
+                  <td>Single directive replaces <code>fastcgi_params</code> &amp; <code>try_files</code> boilerplate.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">gzip on;</code></td>
+                  <td><code class="mono">encode zstd gzip</code></td>
+                  <td>Adds modern Zstandard compression alongside Gzip.</td>
+                </tr>
+                <tr>
+                  <td><code class="mono">ssl_certificate / ssl_certificate_key</code></td>
+                  <td><em>Not required</em></td>
+                  <td>Automatic Let's Encrypt / ZeroSSL provisioning and renewal.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="content-section">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Why did the converter remove my <code>ssl_certificate</code> and port 80 redirect blocks?</summary>
+            <div class="faq-answer">
+              <p>Caddy v2 provisions and renews Let's Encrypt or ZeroSSL TLS certificates automatically for any public domain site address, and automatically redirects HTTP port 80 traffic to HTTPS port 443.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Do I need <code>proxy_set_header Upgrade</code> and <code>Connection</code> for WebSockets in Caddy?</summary>
+            <div class="faq-answer">
+              <p>No. Caddy's <code>reverse_proxy</code> directive supports WebSockets, HTTP/2, and standard <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code> / <code>Host</code> headers automatically out of the box.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>What is the difference between <code>handle</code> and <code>handle_path</code> in Caddyfile?</summary>
+            <div class="faq-answer">
+              <p><code>handle /api/*</code> forwards the full <code>/api/...</code> path to your upstream (equivalent to Nginx <code>proxy_pass http://backend:8080</code> without a trailing slash). <code>handle_path /api/*</code> strips the <code>/api</code> prefix before forwarding (equivalent to Nginx <code>proxy_pass http://backend:8080/</code> with a trailing slash).</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How do I validate my converted Caddyfile before reloading Caddy?</summary>
+            <div class="faq-answer">
+              <p>Run <code>caddy validate --config /etc/caddy/Caddyfile</code> to check syntax, and <code>caddy fmt --overwrite /etc/caddy/Caddyfile</code> to format cleanly before running <code>sudo systemctl reload caddy</code>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Links -->
+    <section class="content-section">
+      <div class="container">
+        <h2>More Client-Side DevOps &amp; Database Tools</h2>
+        <div class="tools-grid">
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Containers</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/docker-compose-to-podman-quadlet">Docker Compose to Podman Quadlet Converter</a></h3>
+              <p>Convert <code>docker-compose.yml</code> into rootless Podman Quadlet units with ZIP export.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/docker-compose-to-podman-quadlet">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Linux &amp; DevOps</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/cron-to-systemd-timer">Cron to Systemd Timer Converter</a></h3>
+              <p>Convert Crontab schedules into systemd <code>OnCalendar=</code> paired <code>.timer</code> and <code>.service</code> files.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/cron-to-systemd-timer">Open Tool &rarr;</a>
+          </article>
+          <article class="tool-card live">
+            <div>
+              <div class="tool-card-meta"><span class="category-tag">Database</span><span class="status-pill live">Live</span></div>
+              <h3><a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA Config Generator</a></h3>
+              <p>Generate production WAL mode, <code>cache_size</code>, and <code>busy_timeout</code> configs for 6 runtimes.</p>
+            </div>
+            <a class="tool-card-cta" href="/tools/sqlite-pragma-config-generator">Open Tool &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
+      <div class="footer-links">
+        <a href="/">All Tools</a>
+        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+        <a href="/tools/docker-compose-to-podman-quadlet">Podman Quadlet</a>
+        <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
+        <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/nginx-tool-ui.js"></script>
+</body>
+</html>
