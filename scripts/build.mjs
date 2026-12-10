@@ -73,10 +73,14 @@ export async function buildSite() {
   const lastmod = config.lastModified || new Date().toISOString().slice(0, 10);
 
   const affiliates = config.affiliates || {};
+  const contact = config.contact || {};
   const replacements = {
     '{{SITE_NAME}}': config.siteName || 'ConfigForge',
     '{{TAGLINE}}': config.tagline || '',
     '{{SITE_URL}}': siteUrl,
+    '{{CONTACT_USER}}': contact.emailUser || 'feedback',
+    '{{CONTACT_DOMAIN}}': contact.emailDomain || 'configforge.dev',
+    '{{GITHUB_ISSUES_URL}}': contact.githubIssuesUrl || 'https://github.com/HuoXingAz/configforge/issues',
   };
 
   addAffiliateTokens(replacements, 'VULTR_STD', affiliates.vultr_standard, 'Vultr');

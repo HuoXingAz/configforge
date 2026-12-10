@@ -3,7 +3,12 @@
   "tagline": "Free 100% client-side DevOps & database config tools: SQLite PRAGMA, Podman Quadlet, Postgres pool, systemd timers, and Nginx to Caddyfile.",
   "siteUrl": "https://configforge.dev",
   "twitterHandle": "",
-  "lastModified": "2026-12-09",
+  "lastModified": "2026-12-10",
+  "contact": {
+    "emailUser": "feedback",
+    "emailDomain": "configforge.dev",
+    "githubIssuesUrl": "https://github.com/HuoXingAz/configforge/issues"
+  },
   "affiliates": {
     "vultr_standard": {
       "name": "Vultr NVMe Cloud VPS",

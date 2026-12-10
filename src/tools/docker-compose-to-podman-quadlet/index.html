@@ -393,15 +393,27 @@ systemctl --user daemon-reload</code></pre>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
-      <div class="footer-links">
-        <a href="/">All Tools</a>
-        <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
-        <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
-        <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
-        <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
-        <a href="/sitemap.xml">Sitemap</a>
+    <div class="container">
+      <div class="footer-feedback">
+        <div class="footer-feedback-text">
+          <strong>Found a Compose edge case or want a feature?</strong> Share feedback on GitHub or send us an email.
+        </div>
+        <div class="footer-feedback-actions">
+          <a class="feedback-pill-link" href="{{GITHUB_ISSUES_URL}}" target="_blank" rel="noopener noreferrer">GitHub Issues &rarr;</a>
+          <a class="feedback-pill-link mono" data-contact-email data-u="{{CONTACT_USER}}" data-d="{{CONTACT_DOMAIN}}" href="#contact">Email Feedback</a>
+          <button class="copy-mini-btn" type="button" data-copy-email data-u="{{CONTACT_USER}}" data-d="{{CONTACT_DOMAIN}}">Copy Email</button>
+        </div>
+      </div>
+      <div class="footer-inner">
+        <div>&copy; 2026 {{SITE_NAME}}. 100% Client-Side Developer Tools — Your configs never leave your browser.</div>
+        <div class="footer-links">
+          <a href="/">All Tools</a>
+          <a href="/tools/sqlite-pragma-config-generator">SQLite PRAGMA</a>
+          <a href="/tools/postgres-connection-pool-calculator">Postgres Pool</a>
+          <a href="/tools/cron-to-systemd-timer">Cron Timer</a>
+          <a href="/tools/nginx-to-caddyfile-converter">Nginx to Caddy</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
       </div>
     </div>
   </footer>

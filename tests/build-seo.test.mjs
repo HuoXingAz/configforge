@@ -67,6 +67,9 @@ test('buildSite outputs all 5 SEO tool pages with valid JSON-LD, privacy badge, 
 
     assert.doesNotMatch(html, /\{\{[A-Z0-9_]+\}\}/, `${tool.slug} should have no unreplaced tokens`);
     assert.doesNotMatch(html, /YOUR_[A-Z_]+/, `${tool.slug} should have no placeholder affiliate URLs`);
+    assert.doesNotMatch(html, /mailto:feedback@configforge\.dev/i, `${tool.slug} should obfuscate feedback email`);
+    assert.match(html, /data-contact-email data-u="feedback" data-d="configforge\.dev"/, `${tool.slug} should include contact email hook`);
+    assert.match(html, /github\.com\/HuoXingAz\/configforge\/issues/, `${tool.slug} should include GitHub Issues link`);
     assert.match(html, new RegExp(`<h1>${tool.h1}</h1>`), `${tool.slug} should have exact H1`);
     assert.match(html, new RegExp(`<title>${tool.h1}`), `${tool.slug} should have exact Title`);
     assert.match(html, /100% Client-Side/, `${tool.slug} should show client-side badge`);
