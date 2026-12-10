@@ -936,15 +936,22 @@ main {
 }
 
 .faq-item summary {
-  padding: 15px 18px;
+  position: relative;
+  display: block;
+  padding: 15px 46px 15px 18px;
   font-weight: 650;
   font-size: 0.96rem;
+  line-height: 1.5;
   cursor: pointer;
   list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+}
+
+.faq-item summary code {
+  background: var(--bg-input);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  color: var(--cyan);
 }
 
 .faq-item summary::-webkit-details-marker {
@@ -953,6 +960,10 @@ main {
 
 .faq-item summary::after {
   content: '+';
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
   font-family: var(--font-mono);
   font-size: 1.1rem;
   color: var(--accent);
