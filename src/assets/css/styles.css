@@ -87,6 +87,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -98,6 +99,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 a {
@@ -188,6 +190,92 @@ pre,
   text-decoration: none;
 }
 
+/* Tools Dropdown Menu (Mobile & Desktop) */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.nav-dropdown-btn:hover,
+.nav-dropdown.open .nav-dropdown-btn {
+  color: var(--text);
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.nav-caret {
+  font-size: 0.72rem;
+  transition: transform 0.15s ease;
+}
+
+.nav-dropdown.open .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 280px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 60;
+}
+
+.nav-dropdown.open .nav-dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-dropdown-menu a {
+  display: block;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s;
+}
+
+.nav-dropdown-menu a:hover {
+  background: var(--bg-input);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-dropdown-menu a.active-route {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.nav-dropdown-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
 .theme-btn {
   display: inline-flex;
   align-items: center;
@@ -262,7 +350,8 @@ pre,
   color: var(--accent);
   font-size: 0.8rem;
   font-weight: 600;
-  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.38;
 }
 
 .privacy-dot {
@@ -271,6 +360,7 @@ pre,
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
+  flex-shrink: 0;
 }
 
 /* Main Workbench */
@@ -288,6 +378,10 @@ main {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 20px;
+}
+
+.preset-bar-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .preset-btn {
@@ -334,18 +428,27 @@ main {
   align-items: start;
 }
 
+.workbench-grid > *,
+.split-workbench > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .panel {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--border);
 }
@@ -436,6 +539,11 @@ main {
   padding: 4px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
+  max-width: 100%;
+}
+
+.segmented-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .seg-btn {
@@ -449,6 +557,8 @@ main {
   cursor: pointer;
   transition: all 0.14s;
   text-align: center;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .seg-btn:hover {
@@ -519,6 +629,8 @@ main {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Live Metrics Strip */
@@ -526,6 +638,10 @@ main {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+}
+
+.metrics-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .metric-card {
@@ -694,6 +810,8 @@ main {
   background: var(--bg-code);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
   padding: 16px 18px;
 }
 
@@ -730,6 +848,8 @@ main {
 /* Breakdown Table */
 .table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 .data-table {
@@ -1273,7 +1393,8 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   margin-bottom: 8px;
   font-size: 0.82rem;
 }
@@ -1314,7 +1435,8 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   padding: 8px 12px;
   background: var(--bg-input);
   border: 1px solid var(--border);
@@ -1390,12 +1512,13 @@ main {
 
 /* Responsive */
 @media (max-width: 980px) {
-  .preset-bar {
+  .preset-bar,
+  .preset-bar-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .workbench-grid,
   .split-workbench {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .tools-grid,
   .affiliate-grid-3 {
@@ -1403,23 +1526,61 @@ main {
   }
 }
 
+@media (max-width: 768px) {
+  .header-nav {
+    gap: 10px;
+  }
+  .header-nav a.hide-mobile {
+    display: none;
+  }
+  .nav-dropdown-menu {
+    position: fixed;
+    top: 64px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+  }
+}
+
 @media (max-width: 640px) {
+  .container {
+    padding: 0 14px;
+  }
   .preset-bar,
-  .metrics-grid,
+  .preset-bar-3,
   .affiliate-grid,
   .affiliate-grid-3,
   .pitfalls-grid,
   .tools-grid,
   .input-row-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metrics-grid,
+  .metrics-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cron-fields-bar {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .header-nav a.hide-mobile {
-    display: none;
+  .privacy-pill {
+    border-radius: var(--radius-md);
+    font-size: 0.76rem;
+    padding: 7px 10px;
+  }
+  .panel-body {
+    padding: 14px;
   }
   .code-tabs-bar {
     padding: 10px 12px;
+  }
+  .code-wrapper {
+    padding: 12px 14px;
+  }
+  .seg-btn {
+    font-size: 0.75rem;
+    padding: 7px 4px;
+  }
+  .affiliate-box {
+    padding: 16px;
   }
 }

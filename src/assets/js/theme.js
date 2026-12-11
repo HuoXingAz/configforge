@@ -48,6 +48,55 @@ export function initContactLinks() {
   });
 }
 
+/**
+ * Wire up the All Tools navigation dropdown menu (mobile & desktop).
+ */
+export function initNavDropdown() {
+  const dropdowns = document.querySelectorAll('.nav-dropdown');
+  if (!dropdowns.length) return;
+
+  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+
+  dropdowns.forEach((dd) => {
+    const btn = dd.querySelector('[data-tools-menu-btn]');
+    const menu = dd.querySelector('[data-tools-menu]');
+    if (!btn || !menu) return;
+
+    menu.querySelectorAll('a[href]').forEach((link) => {
+      const linkPath = (link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+      if (linkPath === currentPath) {
+        link.classList.add('active-route');
+      }
+    });
+
+    const close = () => {
+      dd.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !dd.classList.contains('open');
+      dropdowns.forEach((other) => {
+        other.classList.remove('open');
+        other.querySelector('[data-tools-menu-btn]')?.setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        dd.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dd.contains(e.target)) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  });
+}
+
 export function initTheme() {
   const saved = (() => {
     try {
@@ -75,4 +124,5 @@ export function initTheme() {
   }
 
   initContactLinks();
+  initNavDropdown();
 }

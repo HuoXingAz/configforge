@@ -119,12 +119,25 @@
         <span>{{SITE_NAME}}</span>
       </a>
       <nav class="header-nav" aria-label="Primary">
-        <a href="/">All Tools</a>
-        <a href="/tools/sqlite-pragma-config-generator" aria-current="page">SQLite</a>
+        <div class="nav-dropdown">
+          <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools-menu-btn>
+            All Tools <span class="nav-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div class="nav-dropdown-menu" role="menu" data-tools-menu>
+            <a href="/" role="menuitem">All Tools (Home)</a>
+            <div class="nav-dropdown-divider"></div>
+            <a href="/tools/sqlite-pragma-config-generator" role="menuitem">SQLite PRAGMA Config Generator</a>
+            <a href="/tools/docker-compose-to-podman-quadlet" role="menuitem">Docker Compose to Podman Quadlet</a>
+            <a href="/tools/postgres-connection-pool-calculator" role="menuitem">Postgres Connection Pool Calculator</a>
+            <a href="/tools/cron-to-systemd-timer" role="menuitem">Cron to Systemd Timer Converter</a>
+            <a href="/tools/nginx-to-caddyfile-converter" role="menuitem">Nginx to Caddyfile Converter</a>
+          </div>
+        </div>
+        <a href="/tools/sqlite-pragma-config-generator" class="hide-mobile" aria-current="page">SQLite</a>
         <a href="/tools/docker-compose-to-podman-quadlet" class="hide-mobile">Quadlet</a>
         <a href="/tools/postgres-connection-pool-calculator" class="hide-mobile">Postgres Pool</a>
         <a href="/tools/cron-to-systemd-timer" class="hide-mobile">Cron Timer</a>
-        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx→Caddy</a>
+        <a href="/tools/nginx-to-caddyfile-converter" class="hide-mobile">Nginx&rarr;Caddy</a>
         <button id="theme-toggle" class="theme-btn" type="button">Light Mode</button>
       </nav>
     </div>
